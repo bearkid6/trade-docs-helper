@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="外贸单证和商检常用词的中英文短解释。定义是本工具自己写的，不摘录标准表格。">
+  <meta name="referrer" content="no-referrer">
+  <title>术语 · 外贸单证助手</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">核</span>
+      <div>
+        <strong>外贸单证助手</strong>
+        <span>术语 · 短定义，不摘录标准条款</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="页面">
+      <a href="index.html">核对工作台</a>
+      <a href="glossary.html" aria-current="page">术语</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="kicker">上课和自学用</p>
+      <h1>常见词，各用几句话说清楚</h1>
+      <p>下面的解释是本工具自己写的，方便把中英文对上。涉及标准时只提到名称。拿不准的地方会直接说，不编条款号，也不抄教科书。点回<a href="index.html">工作台</a>继续核对明细。</p>
+    </section>
+    <section class="card">
+      <div class="glossary-tools">
+        <label>搜索中文、英文或解释
+          <input id="glossary-q" type="search" placeholder="例如 毛重、AQL、唛头">
+        </label>
+      </div>
+      <div id="glossary-cats" class="toolbar"></div>
+      <div id="glossary-list"></div>
+      <p id="glossary-empty" class="empty" hidden>没有匹配的词条。</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>这些词条不代替合同、信用证或检验标准。正式场合以双方约定的文本为准。</p>
+  </footer>
+  <script type="module" src="js/glossary-page.js"></script>
+</body>
+</html>

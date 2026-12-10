@@ -1,0 +1,13 @@
+{
+  "name": "trade-docs-helper",
+  "version": "1.0.0",
+  "description": "在浏览器本地核对装箱单与商业发票，并生成中英文草稿。",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

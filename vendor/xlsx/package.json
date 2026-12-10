@@ -1,0 +1,8 @@
+{
+  "name": "xlsx-vendored",
+  "private": true,
+  "version": "0.18.5",
+  "type": "commonjs",
+  "license": "Apache-2.0",
+  "description": "Vendored SheetJS Community Edition 0.18.5. See VENDOR.md and LICENSE."
+}

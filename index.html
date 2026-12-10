@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在浏览器本地核对装箱单和商业发票，生成中英文草稿。数据不上传。">
+  <meta name="referrer" content="no-referrer">
+  <title>外贸单证助手 · 装箱单与发票核对</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">核</span>
+      <div>
+        <strong>外贸单证助手</strong>
+        <span>trade-docs-helper · 只在这台浏览器里计算</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="页面">
+      <a href="index.html" aria-current="page">核对工作台</a>
+      <a href="glossary.html">术语</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="kicker">给刚做外贸单证、刚学商检的人</p>
+      <h1>装箱单和发票，先在浏览器里对一遍</h1>
+      <p>件数、箱号、毛净重和发票数量对不上，是新手改到最晚的地方。把明细贴进来或从 Excel 导入，本地检查，再生成中英文草稿。计算不离开这台设备。<a href="glossary.html">术语</a>里用短句解释装箱单、毛净重、唛头和 AQL。</p>
+    </section>
+    <p id="status-line" class="status-line" role="status">还没有明细。</p>
+
+    <form id="header-form" class="card header-form" autocomplete="off">
+      <h2>抬头</h2>
+      <p class="hint">这些字会抄进草稿。合计留空时，只按明细相加，不因为你没填合计而报错。</p>
+      <fieldset>
+        <legend>谁，以及哪一票</legend>
+        <div class="form-grid">
+          <label class="wide">卖方（中文，可写地址）<textarea id="h-seller" data-field="seller" rows="2"></textarea></label>
+          <label class="wide">卖方（英文）<textarea id="h-sellerEn" data-field="sellerEn" rows="2"></textarea></label>
+          <label>买方（中文）<textarea id="h-buyer" data-field="buyer" rows="2"></textarea></label>
+          <label>买方（英文）<textarea id="h-buyerEn" data-field="buyerEn" rows="2"></textarea></label>
+          <label>发票号<input id="h-invoiceNo" data-field="invoiceNo"></label>
+          <label>合同号<input id="h-contractNo" data-field="contractNo"></label>
+          <label>日期<input id="h-date" data-field="date" type="date"></label>
+          <label>币种<input id="h-currency" data-field="currency" placeholder="USD"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>运输</legend>
+        <div class="form-grid">
+          <label>装运港<input id="h-portOfLoading" data-field="portOfLoading"></label>
+          <label>目的港<input id="h-portOfDischarge" data-field="portOfDischarge"></label>
+          <label>贸易术语<input id="h-incoterm" data-field="incoterm" placeholder="例如 FOB Ningbo"></label>
+          <label class="wide">唛头<textarea id="h-marks" data-field="marks" rows="3"></textarea></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>用来对总的合计（选填）</legend>
+        <div class="total-grid">
+          <label>件数合计<input id="h-totalPackages" data-field="totalPackages" inputmode="decimal"></label>
+          <label>毛重合计<input id="h-totalGross" data-field="totalGross" inputmode="decimal"></label>
+          <label>毛重单位<input id="h-totalGrossUnit" data-field="totalGrossUnit" list="weight-units" placeholder="kg"></label>
+          <label>净重合计<input id="h-totalNet" data-field="totalNet" inputmode="decimal"></label>
+          <label>净重单位<input id="h-totalNetUnit" data-field="totalNetUnit" list="weight-units" placeholder="kg"></label>
+          <label>体积合计 m³<input id="h-totalCbm" data-field="totalCbm" inputmode="decimal"></label>
+          <label>金额合计<input id="h-totalAmount" data-field="totalAmount" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="card editor" id="editor">
+      <h2>明细</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-packing" role="tab" aria-selected="true" aria-controls="packing-wrap">装箱单</button>
+        <button type="button" id="tab-invoice" role="tab" aria-selected="false" aria-controls="invoice-wrap">商业发票</button>
+      </div>
+      <p class="hint">可以从 Excel 复制（含表头，列之间是制表符），也可以导入 CSV / XLSX。模板里有一行虚构示例，导入前可以删掉。示例公司和 HS 编码都是虚构的，不构成归类意见。</p>
+      <div class="toolbar">
+        <button type="button" id="paste-open">粘贴表格</button>
+        <button type="button" id="pick-file">导入 CSV / Excel</button>
+        <input id="file-input" type="file" accept=".csv,.txt,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <a class="btn" href="templates/packing-list-template.csv" download>装箱单 CSV 模板</a>
+        <a class="btn" href="templates/invoice-template.csv" download>发票 CSV 模板</a>
+        <button type="button" class="primary" id="load-sample">载入虚构示例</button>
+        <button type="button" id="load-errors">载入含错示例</button>
+        <button type="button" class="danger" id="clear-data">清空本地数据</button>
+      </div>
+      <p id="import-note" class="hint"></p>
+      <div id="paste-panel" class="paste" hidden>
+        <label>把 Excel 里复制的格子贴到这里（第一行要有表头）
+          <textarea id="paste-box" placeholder="品名&#9;数量&#9;单位&#9;件数"></textarea>
+        </label>
+        <div class="toolbar">
+          <button type="button" class="primary" id="paste-apply">填入当前表格</button>
+          <button type="button" id="paste-close">收起</button>
+        </div>
+      </div>
+      <div id="packing-wrap"></div>
+      <div id="invoice-wrap" hidden></div>
+      <div class="toolbar">
+        <button type="button" id="add-row">增加一行</button>
+      </div>
+    </section>
+
+    <section class="card validation" id="validation">
+      <h2>核对结果</h2>
+      <ul id="issue-list" class="issues"></ul>
+      <p id="issue-empty" class="empty">填进明细之后，问题会列在这里。点一条可以跳到对应的行。</p>
+      <details class="rules">
+        <summary>这些规则在查什么</summary>
+        <ul id="rules-list"></ul>
+      </details>
+    </section>
+
+    <section class="card output" id="output">
+      <h2 class="no-print">草稿</h2>
+      <div class="toolbar no-print" role="tablist" aria-label="草稿">
+        <button type="button" id="out-packing" aria-selected="true">装箱单</button>
+        <button type="button" id="out-recon">对照摘要</button>
+        <button type="button" id="out-inspection">检验记录</button>
+        <button type="button" id="print-btn" class="primary">打印当前草稿</button>
+        <button type="button" id="export-packing">导出装箱单 CSV</button>
+        <button type="button" id="export-invoice">导出发票 CSV</button>
+        <button type="button" id="export-recon">导出对照 CSV</button>
+        <button type="button" id="export-issues">导出问题 CSV</button>
+      </div>
+      <div id="sheet-root"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>数据只保存在这台浏览器的 localStorage 里，页面不发送明细，也不加载外部脚本。草稿必须按合同、信用证和实际要求人工复核。示例均为虚构。</p>
+    <p id="storage-note"></p>
+  </footer>
+
+  <datalist id="qty-units">
+    <option value="pcs"></option>
+    <option value="sets"></option>
+    <option value="dozen"></option>
+    <option value="pairs"></option>
+    <option value="kg"></option>
+    <option value="个"></option>
+    <option value="套"></option>
+    <option value="打"></option>
+    <option value="双"></option>
+  </datalist>
+  <datalist id="weight-units">
+    <option value="kg"></option>
+    <option value="g"></option>
+    <option value="lb"></option>
+    <option value="公吨"></option>
+  </datalist>
+
+  <noscript><p>这个工具需要 JavaScript 才能核对和生成草稿，但不会联网。</p></noscript>
+  <script src="vendor/xlsx/xlsx.full.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
